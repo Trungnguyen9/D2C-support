@@ -18,7 +18,7 @@ class ChatController extends Controller
 {
     public function index(Request $request, Tenant $tenant, CustomerProfileService $profiles): View
     {
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
         $conversations = Conversation::query()
             ->where('customer_profile_id', $profile->id)
             ->latest('last_message_at')
@@ -42,7 +42,7 @@ class ChatController extends Controller
             'subject' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
 
         $conversation = Conversation::create([
             'tenant_id' => $tenant->id,
@@ -57,7 +57,7 @@ class ChatController extends Controller
 
     public function messages(Request $request, Tenant $tenant, Conversation $conversation): JsonResponse
     {
-        $this->authorize('view', $conversation);
+        $this->authorizeForUser($request->user(), 'view', $conversation);
 
         $afterId = (int) $request->query('after_id', 0);
         $messages = $conversation->messages()
@@ -78,7 +78,7 @@ class ChatController extends Controller
 
     public function sendMessage(Request $request, Tenant $tenant, Conversation $conversation): JsonResponse
     {
-        $this->authorize('sendMessage', $conversation);
+        $this->authorizeForUser($request->user(), 'sendMessage', $conversation);
 
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:4000'],
@@ -88,7 +88,7 @@ class ChatController extends Controller
             'tenant_id' => $tenant->id,
             'conversation_id' => $conversation->id,
             'sender_type' => 'customer',
-            'sender_user_id' => $request->user()->id,
+            'sender_customer_account_id' => $request->user()->id,
             'body' => $validated['body'],
             'created_at' => now(),
         ]);
@@ -102,9 +102,9 @@ class ChatController extends Controller
         return response()->json(['ok' => true, 'message_id' => $message->id]);
     }
 
-    public function requestHuman(Tenant $tenant, Conversation $conversation, HumanHandoffService $handoff): RedirectResponse
+    public function requestHuman(Request $request, Tenant $tenant, Conversation $conversation, HumanHandoffService $handoff): RedirectResponse
     {
-        $this->authorize('sendMessage', $conversation);
+        $this->authorizeForUser($request->user(), 'sendMessage', $conversation);
         $handoff->escalate($conversation, 'Customer clicked Request Human Staff.');
 
         return back()->with('success', 'Your conversation has been transferred to our support team.');

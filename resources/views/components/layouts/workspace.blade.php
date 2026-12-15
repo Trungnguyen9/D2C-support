@@ -52,6 +52,7 @@
                     <a href="{{ route('storefront.home', $tenant) }}" target="_blank" class="block mb-2 text-[#0F4C5C] hover:underline">View Storefront →</a>
                 @endif
                 <p class="truncate font-medium text-zinc-800">{{ auth()->user()?->name }}</p>
+                <a href="{{ route('workspace.profile.edit') }}" class="block mt-1 text-[#0F4C5C] hover:underline">Profile</a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-1">
                     @csrf
                     <button type="submit" class="text-rose-700 hover:underline">Log out</button>

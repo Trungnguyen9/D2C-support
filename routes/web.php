@@ -8,6 +8,8 @@ use App\Http\Controllers\Storefront\CatalogController;
 use App\Http\Controllers\Storefront\ChatController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\OrderController as StorefrontOrderController;
+use App\Http\Controllers\Storefront\CustomerAuthController;
+use App\Http\Controllers\Storefront\ProfileController;
 use App\Http\Controllers\Workspace\AiSettingsController;
 use App\Http\Controllers\Workspace\CategoryController;
 use App\Http\Controllers\Workspace\CustomerController;
@@ -18,7 +20,10 @@ use App\Http\Controllers\Workspace\OrderController as WorkspaceOrderController;
 use App\Http\Controllers\Workspace\ProductController;
 use App\Http\Controllers\Workspace\StaffController;
 use App\Http\Controllers\Workspace\TicketController;
+use App\Http\Controllers\Workspace\ProfileController as WorkspaceProfileController;
+use App\Http\Controllers\Platform\ProfileController as PlatformProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Storefront\TicketController as StorefrontTicketController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -27,8 +32,6 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
     Route::get('/register-business', [BusinessOnboardingController::class, 'create'])->name('register.business');
     Route::post('/register-business', [BusinessOnboardingController::class, 'store']);
 });
@@ -46,7 +49,7 @@ Route::prefix('t/{tenant:slug}')
         Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
         Route::post('/cart/update', [CartController::class, 'update'])->name('cart.update');
 
-        Route::middleware('auth')->group(function () {
+        Route::middleware('auth.customer')->group(function () {
             Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
             Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
             Route::get('/orders', [StorefrontOrderController::class, 'index'])->name('orders.index');
@@ -57,7 +60,26 @@ Route::prefix('t/{tenant:slug}')
             Route::get('/chat/{conversation}/messages', [ChatController::class, 'messages'])->name('chat.messages');
             Route::post('/chat/{conversation}/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:30,1')->name('chat.send');
             Route::post('/chat/{conversation}/handoff', [ChatController::class, 'requestHuman'])->name('chat.handoff');
+
+            Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+            Route::get('/tickets', [StorefrontTicketController::class, 'index'])->name('tickets.index');
+            Route::post('/tickets', [StorefrontTicketController::class, 'store'])->name('tickets.store');
+            Route::get('/tickets/{ticket}', [StorefrontTicketController::class, 'show'])->name('tickets.show');
         });
+
+        Route::middleware('guest')->group(function () {
+            Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+            Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
+            Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+            Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.store');
+            Route::get('/forgot-password', [CustomerAuthController::class, 'showForgotPassword'])->name('password.request');
+            Route::post('/forgot-password', [CustomerAuthController::class, 'forgotPassword'])->middleware('throttle:10,1')->name('password.email');
+            Route::get('/reset-password', [CustomerAuthController::class, 'showResetPassword'])->name('password.reset');
+            Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->name('password.update');
+        });
+        Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth.customer')->name('logout');
     });
 
 Route::prefix('workspace')
@@ -97,6 +119,9 @@ Route::prefix('workspace')
             Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
             Route::patch('/staff/{membership}/toggle', [StaffController::class, 'toggle'])->name('staff.toggle');
         });
+
+        Route::get('/profile', [WorkspaceProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [WorkspaceProfileController::class, 'update'])->name('profile.update');
     });
 
 Route::prefix('platform')
@@ -107,4 +132,7 @@ Route::prefix('platform')
         Route::get('/tenants', [PlatformController::class, 'tenants'])->name('tenants.index');
         Route::get('/tenants/{tenant}', [PlatformController::class, 'showTenant'])->name('tenants.show');
         Route::patch('/tenants/{tenant}/status', [PlatformController::class, 'updateStatus'])->name('tenants.status');
+
+        Route::get('/profile', [PlatformProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [PlatformProfileController::class, 'update'])->name('profile.update');
     });

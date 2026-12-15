@@ -3,7 +3,7 @@
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form method="POST" action="{{ route('workspace.staff.store') }}" class="bg-white border border-zinc-200 rounded-lg p-5 space-y-4 h-fit">
             @csrf
-            <h2 class="text-sm font-semibold">Add Staff Member</h2>
+            <h2 class="text-sm font-semibold">Create Shop Staff Account</h2>
             <div>
                 <label class="block text-xs font-medium text-zinc-700">Full Name</label>
                 <input type="text" name="name" required class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm">
@@ -16,14 +16,8 @@
                 <label class="block text-xs font-medium text-zinc-700">Password</label>
                 <input type="password" name="password" required class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm">
             </div>
-            <div>
-                <label class="block text-xs font-medium text-zinc-700">Role</label>
-                <select name="role" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm">
-                    <option value="support_staff">Support Staff</option>
-                    <option value="tenant_admin">Tenant Admin</option>
-                </select>
-            </div>
-            <button type="submit" class="w-full rounded-md bg-[#0F4C5C] px-4 py-2 text-sm font-medium text-white">Create Account</button>
+            <p class="text-xs text-zinc-500">This account will belong only to the current shop.</p>
+            <button type="submit" class="w-full rounded-md bg-[#0F4C5C] px-4 py-2 text-sm font-medium text-white">Create Staff Account</button>
         </form>
         <div class="lg:col-span-2 bg-white border border-zinc-200 rounded-lg overflow-hidden">
             <table class="w-full text-sm">

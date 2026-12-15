@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.workspace' => \App\Http\Middleware\ResolveWorkspaceTenant::class,
             'super.admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'tenant.role' => \App\Http\Middleware\EnsureTenantRole::class,
+            'auth.customer' => \App\Http\Middleware\AuthenticateCustomer::class,
         ]);
 
         $middleware->prependToPriorityList(
