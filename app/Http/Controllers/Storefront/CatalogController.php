@@ -16,11 +16,12 @@ class CatalogController extends Controller
         $categories = Category::query()->where('is_active', true)->orderBy('name')->get();
 
         $query = Product::query()
-            ->with(['category', 'variants' => fn ($q) => $q->where('is_active', true)])
+            ->with(['category', 'variants' => fn($q) => $q->where('is_active', true)])
+            ->where('tenant_id', $tenant->id)
             ->where('is_active', true);
 
         if ($categorySlug = $request->query('category')) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $categorySlug));
+            $query->whereHas('category', fn($q) => $q->where('slug', $categorySlug));
         }
 
         if ($search = trim((string) $request->query('q', ''))) {
@@ -37,10 +38,17 @@ class CatalogController extends Controller
 
     public function show(Tenant $tenant, Product $product): View
     {
-        abort_unless($product->is_active, 404);
-        $product->load(['category', 'variants' => fn ($q) => $q->where('is_active', true), 'images']);
+        abort_unless(
+            $product->tenant_id === $tenant->id && $product->is_active,
+            404
+        );
+
+        $product->load([
+            'category',
+            'variants' => fn($q) => $q->where('is_active', true),
+            'images',
+        ]);
 
         return view('storefront.catalog.show', compact('tenant', 'product'));
     }
 }
-

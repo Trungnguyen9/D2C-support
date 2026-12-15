@@ -43,5 +43,12 @@ class Product extends Model
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 }
-

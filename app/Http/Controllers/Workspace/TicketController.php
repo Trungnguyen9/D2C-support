@@ -47,21 +47,32 @@ class TicketController extends Controller
         return redirect()->route('workspace.tickets.show', $ticket)->with('success', "Ticket {$ticket->ticket_number} created.");
     }
 
-    public function show(Ticket $ticket): View
+    public function show(Ticket $ticket, TenantContext $context): View
     {
         $this->authorize('view', $ticket);
         $ticket->load(['customerProfile', 'conversation', 'order', 'assignedStaff', 'messages.user']);
-        $staffMembers = TenantMembership::query()->with('user')->where('is_active', true)->get();
+        $staffMembers = TenantMembership::query()
+            ->with('user')
+            ->where('tenant_id', $context->id())
+            ->where('is_active', true)
+            ->get();
 
         return view('workspace.tickets.show', compact('ticket', 'staffMembers'));
     }
 
-    public function updateStatus(Request $request, Ticket $ticket): RedirectResponse
+    public function updateStatus(Request $request, Ticket $ticket, TenantContext $context): RedirectResponse
     {
         $this->authorize('update', $ticket);
         $validated = $request->validate([
             'status' => ['required', 'in:open,in_progress,resolved,closed'],
-            'assigned_staff_id' => ['nullable', 'integer'],
+            'assigned_staff_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('tenant_user_memberships', 'user_id')->where(function ($query) use ($context) {
+                    $query->where('tenant_id', $context->id())
+                        ->where('is_active', true);
+                }),
+            ],
         ]);
 
         $ticket->update([

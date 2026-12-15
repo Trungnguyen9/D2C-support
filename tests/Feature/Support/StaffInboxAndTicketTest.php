@@ -72,5 +72,42 @@ class StaffInboxAndTicketTest extends TestCase
             'is_internal_note' => true,
         ]);
     }
+
+    public function test_ticket_cannot_be_assigned_to_staff_from_another_tenant(): void
+    {
+        $tenant = Tenant::create(['name' => 'Alpha', 'slug' => 'alpha-assign', 'contact_email' => 'a@assign.test', 'status' => 'active']);
+        $staff = User::factory()->create();
+        TenantMembership::create(['tenant_id' => $tenant->id, 'user_id' => $staff->id, 'role' => 'support_staff', 'is_active' => true]);
+
+        $customer = User::factory()->create();
+        $profile = CustomerProfile::create(['tenant_id' => $tenant->id, 'user_id' => $customer->id, 'full_name' => 'Customer Alpha']);
+
+        $ticket = Ticket::create([
+            'tenant_id' => $tenant->id,
+            'customer_profile_id' => $profile->id,
+            'ticket_number' => 'TKT-ASSIGN-1',
+            'subject' => 'Assignment test',
+            'category' => 'general',
+            'priority' => 'medium',
+            'status' => 'open',
+            'description' => 'Test cross-tenant assignment.',
+        ]);
+
+        $otherTenant = Tenant::create(['name' => 'Beta', 'slug' => 'beta-assign', 'contact_email' => 'b@assign.test', 'status' => 'active']);
+        $otherStaff = User::factory()->create();
+        TenantMembership::create(['tenant_id' => $otherTenant->id, 'user_id' => $otherStaff->id, 'role' => 'support_staff', 'is_active' => true]);
+
+        $this->actingAs($staff)
+            ->patch("/workspace/tickets/{$ticket->id}/status", [
+                'status' => 'in_progress',
+                'assigned_staff_id' => $otherStaff->id,
+            ])
+            ->assertSessionHasErrors('assigned_staff_id');
+
+        $this->assertDatabaseMissing('tickets', [
+            'id' => $ticket->id,
+            'assigned_staff_id' => $otherStaff->id,
+        ]);
+    }
 }
 

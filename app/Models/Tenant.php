@@ -43,5 +43,8 @@ class Tenant extends Model
     {
         return $this->hasOne(AiConfiguration::class);
     }
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'tenant_id');
+    }
 }
-
