@@ -32,6 +32,7 @@ return new class extends Migration
             $table->foreignId('conversation_id')->constrained('conversations')->cascadeOnDelete();
             $table->enum('sender_type', ['customer', 'ai', 'staff', 'system']);
             $table->foreignId('sender_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('sender_customer_account_id')->nullable()->constrained('customer_accounts')->nullOnDelete();
             $table->longText('body');
             $table->json('metadata_json')->nullable();
             $table->timestamp('created_at')->nullable()->useCurrent();

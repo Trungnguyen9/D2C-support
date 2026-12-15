@@ -17,6 +17,7 @@ class Message extends Model
         'conversation_id',
         'sender_type',
         'sender_user_id',
+        'sender_customer_account_id',
         'body',
         'metadata_json',
         'created_at',
@@ -38,6 +39,11 @@ class Message extends Model
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_user_id');
+    }
+
+    public function senderCustomer(): BelongsTo
+    {
+        return $this->belongsTo(CustomerAccount::class, 'sender_customer_account_id');
     }
 }
 

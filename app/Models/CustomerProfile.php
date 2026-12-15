@@ -13,16 +13,16 @@ class CustomerProfile extends Model
 
     protected $fillable = [
         'tenant_id',
-        'user_id',
+        'customer_account_id',
         'full_name',
         'phone',
         'default_address',
         'notes',
     ];
 
-    public function user(): BelongsTo
+    public function customerAccount(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(CustomerAccount::class);
     }
 
     public function orders(): HasMany
@@ -34,5 +34,9 @@ class CustomerProfile extends Model
     {
         return $this->hasMany(Conversation::class);
     }
-}
 
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+}
