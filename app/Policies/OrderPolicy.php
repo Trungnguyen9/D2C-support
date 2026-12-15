@@ -6,10 +6,11 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\CustomerAccount;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class OrderPolicy
 {
-    public function view($user, Order $order): bool
+    public function view(Authenticatable $user, Order $order): bool
     {
         $context = app(TenantContext::class);
         if ($order->tenant_id !== $context->id()) return false;

@@ -3,13 +3,13 @@
 namespace App\Policies;
 
 use App\Models\Conversation;
-use App\Models\User;
 use App\Models\CustomerAccount;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class ConversationPolicy
 {
-    public function view($user, Conversation $conversation): bool
+    public function view(Authenticatable $user, Conversation $conversation): bool
     {
         $context = app(TenantContext::class);
         if ($conversation->tenant_id !== $context->id()) return false;
@@ -21,12 +21,12 @@ class ConversationPolicy
         return false;
     }
 
-    public function sendMessage($user, Conversation $conversation): bool
+    public function sendMessage(Authenticatable $user, Conversation $conversation): bool
     {
         return $this->view($user, $conversation) && $conversation->status !== 'closed';
     }
 
-    public function manageAsStaff($user, Conversation $conversation): bool
+    public function manageAsStaff(Authenticatable $user, Conversation $conversation): bool
     {
         $context = app(TenantContext::class);
 

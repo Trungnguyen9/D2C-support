@@ -31,16 +31,24 @@
                 status: '{{ $activeConversation->status }}',
                 draft: '',
                 sending: false,
+                errorMessage: '',
                 async poll() {
-                    const lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
-                    const res = await fetch('{{ route('storefront.chat.messages', [$tenant, $activeConversation]) }}?after_id=' + lastId);
-                    if (res.ok) {
+                    try {
+                        const lastId = this.messages.length ? this.messages[this.messages.length - 1].id : 0;
+                        const res = await fetch('{{ route('storefront.chat.messages', [$tenant, $activeConversation]) }}?after_id=' + lastId, { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) {
+                            this.errorMessage = 'Unable to refresh this conversation. Please reload the page and try again.';
+                            return;
+                        }
                         const data = await res.json();
+                        this.errorMessage = '';
                         this.status = data.status;
                         if (data.messages.length) {
                             this.messages.push(...data.messages);
                             this.$nextTick(() => { this.$refs.scrollBox.scrollTop = this.$refs.scrollBox.scrollHeight; });
                         }
+                    } catch {
+                        this.errorMessage = 'Connection lost. Your conversation will retry shortly.';
                     }
                 },
                 async send() {
@@ -48,13 +56,21 @@
                     this.sending = true;
                     const body = this.draft;
                     this.draft = '';
-                    await fetch('{{ route('storefront.chat.send', [$tenant, $activeConversation]) }}', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' },
-                        body: JSON.stringify({ body })
-                    });
-                    await this.poll();
-                    this.sending = false;
+                    try {
+                        const response = await fetch('{{ route('storefront.chat.send', [$tenant, $activeConversation]) }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' },
+                            body: JSON.stringify({ body })
+                        });
+                        if (!response.ok) throw new Error('Message request failed');
+                        this.errorMessage = '';
+                        await this.poll();
+                    } catch {
+                        this.draft = this.draft || body;
+                        this.errorMessage = 'Your message could not be sent. Please try again.';
+                    } finally {
+                        this.sending = false;
+                    }
                 },
                 init() {
                     this.$nextTick(() => { this.$refs.scrollBox.scrollTop = this.$refs.scrollBox.scrollHeight; });
@@ -75,6 +91,8 @@
                         </form>
                     @endif
                 </div>
+
+                <p x-cloak x-show="errorMessage" role="alert" class="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900" x-text="errorMessage"></p>
 
                 <div x-ref="scrollBox" class="flex-1 p-5 overflow-y-auto space-y-3 bg-[#F8F7F4]">
                     <template x-for="msg in messages" :key="msg.id">

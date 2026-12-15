@@ -5,7 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -57,8 +57,8 @@ class User extends Authenticatable
         return (bool) $this->is_super_admin;
     }
 
-    public function memberships(): HasMany
+    public function membership(): HasOne
     {
-        return $this->hasMany(TenantMembership::class);
+        return $this->hasOne(TenantMembership::class);
     }
 }

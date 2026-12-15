@@ -57,7 +57,7 @@ class ChatController extends Controller
 
     public function messages(Request $request, Tenant $tenant, Conversation $conversation): JsonResponse
     {
-        $this->authorize('view', $conversation);
+        $this->authorizeForUser($request->user(), 'view', $conversation);
 
         $afterId = (int) $request->query('after_id', 0);
         $messages = $conversation->messages()
@@ -78,7 +78,7 @@ class ChatController extends Controller
 
     public function sendMessage(Request $request, Tenant $tenant, Conversation $conversation): JsonResponse
     {
-        $this->authorize('sendMessage', $conversation);
+        $this->authorizeForUser($request->user(), 'sendMessage', $conversation);
 
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:4000'],
@@ -102,9 +102,9 @@ class ChatController extends Controller
         return response()->json(['ok' => true, 'message_id' => $message->id]);
     }
 
-    public function requestHuman(Tenant $tenant, Conversation $conversation, HumanHandoffService $handoff): RedirectResponse
+    public function requestHuman(Request $request, Tenant $tenant, Conversation $conversation, HumanHandoffService $handoff): RedirectResponse
     {
-        $this->authorize('sendMessage', $conversation);
+        $this->authorizeForUser($request->user(), 'sendMessage', $conversation);
         $handoff->escalate($conversation, 'Customer clicked Request Human Staff.');
 
         return back()->with('success', 'Your conversation has been transferred to our support team.');

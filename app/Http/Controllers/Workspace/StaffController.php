@@ -19,6 +19,7 @@ class StaffController extends Controller
         $memberships = TenantMembership::query()
             ->with('user')
             ->where('tenant_id', app(TenantContext::class)->id())
+            ->where('role', 'support_staff')
             ->orderBy('role')
             ->get();
 
@@ -31,7 +32,6 @@ class StaffController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:191', 'unique:users,email'],
             'password' => ['required', Password::min(8)],
-            'role' => ['required', 'in:tenant_admin,support_staff'],
         ]);
 
         DB::transaction(function () use ($validated, $context): void {
@@ -46,17 +46,20 @@ class StaffController extends Controller
             TenantMembership::create([
                 'tenant_id' => $context->id(),
                 'user_id' => $user->id,
-                'role' => $validated['role'],
+                'role' => 'support_staff',
                 'is_active' => true,
             ]);
         });
 
-        return back()->with('success', 'Staff member added.');
+        return back()->with('success', 'Staff account created for this shop.');
     }
 
     public function toggle(TenantMembership $membership, TenantContext $context): RedirectResponse
     {
-        abort_unless($membership->tenant_id === $context->id(), 404);
+        abort_unless(
+            $membership->tenant_id === $context->id() && $membership->role === 'support_staff',
+            404,
+        );
         $membership->update(['is_active' => ! $membership->is_active]);
 
         return back()->with('success', 'Staff membership status updated.');

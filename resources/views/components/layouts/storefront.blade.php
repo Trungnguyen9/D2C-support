@@ -11,6 +11,9 @@
                     @if (Route::has('storefront.profile.edit'))
                         <a href="{{ route('storefront.profile.edit', $tenant) }}" class="text-zinc-700 hover:text-zinc-900">Profile</a>
                     @endif
+                    @if (Route::has('storefront.cart.index'))
+                        <a href="{{ route('storefront.cart.index', $tenant) }}" class="text-zinc-700 hover:text-zinc-900">Cart</a>
+                    @endif
                     @if (Route::has('storefront.orders.index'))
                         <a href="{{ route('storefront.orders.index', $tenant) }}" class="text-zinc-700 hover:text-zinc-900">My Orders</a>
                     @endif

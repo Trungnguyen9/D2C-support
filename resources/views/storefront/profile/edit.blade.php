@@ -1,6 +1,9 @@
 <x-layouts.storefront :tenant="$tenant" title="My Profile">
     <div class="max-w-2xl mx-auto rounded-lg border border-zinc-200 bg-white p-6">
-        <h1 class="text-xl font-semibold">My profile</h1>
+        <div class="flex items-center justify-between gap-4">
+            <h1 class="text-xl font-semibold">My profile</h1>
+            <a href="{{ route('storefront.home', $tenant) }}" onclick="if (window.history.length > 1) { window.history.back(); return false; }" class="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">← Back</a>
+        </div>
         <x-ui.flash-alerts />
         <form method="POST" action="{{ route('storefront.profile.update', $tenant) }}" class="mt-6 space-y-5">
             @csrf

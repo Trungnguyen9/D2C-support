@@ -31,13 +31,7 @@ class DemoSaaSSeeder extends Seeder
             ['name' => 'Platform Super Admin', 'password' => 'Password123!', 'is_super_admin' => true, 'is_active' => true]
         );
 
-        // 2. Shared Multi-Shop Staff Account
-        $multiStaff = User::firstOrCreate(
-            ['email' => 'staff@d2csupport.test'],
-            ['name' => 'Multi-Shop Support Staff', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
-        );
-
-        // 3. Shop A: Lumiere Skincare
+        // 2. Shop A: Lumiere Skincare
         $shopA = Tenant::firstOrCreate(
             ['slug' => 'lumiere-skincare'],
             [
@@ -53,15 +47,25 @@ class DemoSaaSSeeder extends Seeder
             ['name' => 'Lumiere Admin', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
         );
 
+        $staffA = User::firstOrCreate(
+            ['email' => 'staff@lumiere.test'],
+            ['name' => 'Lumiere Support Staff', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffA2 = User::firstOrCreate(
+            ['email' => 'staff2@lumiere.test'],
+            ['name' => 'Lumiere Support Staff 2', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+
         TenantMembership::firstOrCreate(['tenant_id' => $shopA->id, 'user_id' => $adminA->id], ['role' => 'tenant_admin', 'is_active' => true]);
-        TenantMembership::firstOrCreate(['tenant_id' => $shopA->id, 'user_id' => $multiStaff->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopA->id, 'user_id' => $staffA->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopA->id, 'user_id' => $staffA2->id], ['role' => 'support_staff', 'is_active' => true]);
 
         AiConfiguration::firstOrCreate(
             ['tenant_id' => $shopA->id],
             ['assistant_name' => 'Lumiere AI', 'tone' => 'friendly_professional', 'is_enabled' => true]
         );
 
-        // 4. Shop B: Aura Atelier
+        // 3. Shop B: Aura Atelier
         $shopB = Tenant::firstOrCreate(
             ['slug' => 'aura-atelier'],
             [
@@ -77,15 +81,85 @@ class DemoSaaSSeeder extends Seeder
             ['name' => 'Aura Admin', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
         );
 
+        $staffB = User::firstOrCreate(
+            ['email' => 'staff@aura.test'],
+            ['name' => 'Aura Support Staff', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffB2 = User::firstOrCreate(
+            ['email' => 'staff2@aura.test'],
+            ['name' => 'Aura Support Staff 2', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+
         TenantMembership::firstOrCreate(['tenant_id' => $shopB->id, 'user_id' => $adminB->id], ['role' => 'tenant_admin', 'is_active' => true]);
-        TenantMembership::firstOrCreate(['tenant_id' => $shopB->id, 'user_id' => $multiStaff->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopB->id, 'user_id' => $staffB->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopB->id, 'user_id' => $staffB2->id], ['role' => 'support_staff', 'is_active' => true]);
 
         AiConfiguration::firstOrCreate(
             ['tenant_id' => $shopB->id],
             ['assistant_name' => 'Aura Concierge AI', 'tone' => 'warm_consultative', 'is_enabled' => true]
         );
 
-        // 5. Same email customer@gmail.com registered independently in Shop A and Shop B with DIFFERENT passwords
+        // 4. Shop C: Terra Botanics
+        $shopC = Tenant::firstOrCreate(
+            ['slug' => 'terra-botanics'],
+            [
+                'name' => 'Terra Botanics',
+                'contact_email' => 'hello@terra.test',
+                'description' => 'Plant-based body care made with thoughtfully sourced ingredients.',
+                'status' => 'active',
+            ]
+        );
+        $adminC = User::firstOrCreate(
+            ['email' => 'admin@terra.test'],
+            ['name' => 'Terra Botanics Admin', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffC = User::firstOrCreate(
+            ['email' => 'staff@terra.test'],
+            ['name' => 'Terra Botanics Support Staff', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffC2 = User::firstOrCreate(
+            ['email' => 'staff2@terra.test'],
+            ['name' => 'Terra Botanics Support Staff 2', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        TenantMembership::firstOrCreate(['tenant_id' => $shopC->id, 'user_id' => $adminC->id], ['role' => 'tenant_admin', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopC->id, 'user_id' => $staffC->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopC->id, 'user_id' => $staffC2->id], ['role' => 'support_staff', 'is_active' => true]);
+        AiConfiguration::firstOrCreate(
+            ['tenant_id' => $shopC->id],
+            ['assistant_name' => 'Terra Care Assistant', 'tone' => 'warm_educational', 'is_enabled' => true]
+        );
+
+        // 5. Shop D: Urban Nest
+        $shopD = Tenant::firstOrCreate(
+            ['slug' => 'urban-nest'],
+            [
+                'name' => 'Urban Nest',
+                'contact_email' => 'hello@urbannest.test',
+                'description' => 'Functional home essentials designed for modern urban living.',
+                'status' => 'active',
+            ]
+        );
+        $adminD = User::firstOrCreate(
+            ['email' => 'admin@urbannest.test'],
+            ['name' => 'Urban Nest Admin', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffD = User::firstOrCreate(
+            ['email' => 'staff@urbannest.test'],
+            ['name' => 'Urban Nest Support Staff', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        $staffD2 = User::firstOrCreate(
+            ['email' => 'staff2@urbannest.test'],
+            ['name' => 'Urban Nest Support Staff 2', 'password' => 'Password123!', 'is_super_admin' => false, 'is_active' => true]
+        );
+        TenantMembership::firstOrCreate(['tenant_id' => $shopD->id, 'user_id' => $adminD->id], ['role' => 'tenant_admin', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopD->id, 'user_id' => $staffD->id], ['role' => 'support_staff', 'is_active' => true]);
+        TenantMembership::firstOrCreate(['tenant_id' => $shopD->id, 'user_id' => $staffD2->id], ['role' => 'support_staff', 'is_active' => true]);
+        AiConfiguration::firstOrCreate(
+            ['tenant_id' => $shopD->id],
+            ['assistant_name' => 'Urban Nest Helper', 'tone' => 'friendly_practical', 'is_enabled' => true]
+        );
+
+        // 6. Seed one isolated demo customer account for each shop.
         $custAccountA = CustomerAccount::withoutGlobalScope('tenant')->firstOrCreate(
             ['tenant_id' => $shopA->id, 'email' => 'customer@gmail.com'],
             ['name' => 'Minh Anh (Lumiere)', 'password' => 'password_lumiere', 'is_active' => true, 'email_verified_at' => now()]
@@ -104,8 +178,26 @@ class DemoSaaSSeeder extends Seeder
             ['full_name' => 'Minh Anh', 'phone' => '0902222222', 'default_address' => '88 Ly Thuong Kiet, Hoan Kiem, Ha Noi']
         );
 
-        // 6. Seed Catalog, KB, Orders, Conversations, Messages & Tickets for Shop A
-        $this->seedShopData($shopA, $profileA, $custAccountA, $multiStaff, [
+        $custAccountC = CustomerAccount::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $shopC->id, 'email' => 'customer@terra.test'],
+            ['name' => 'Mai Phuong (Terra)', 'password' => 'Password123!', 'is_active' => true, 'email_verified_at' => now()]
+        );
+        $profileC = CustomerProfile::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $shopC->id, 'customer_account_id' => $custAccountC->id],
+            ['full_name' => 'Mai Phuong', 'phone' => '0903333333', 'default_address' => '25 Le Van Sy, Phu Nhuan, TP.HCM']
+        );
+
+        $custAccountD = CustomerAccount::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $shopD->id, 'email' => 'customer@urbannest.test'],
+            ['name' => 'Hoang Nam (Urban Nest)', 'password' => 'Password123!', 'is_active' => true, 'email_verified_at' => now()]
+        );
+        $profileD = CustomerProfile::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $shopD->id, 'customer_account_id' => $custAccountD->id],
+            ['full_name' => 'Hoang Nam', 'phone' => '0904444444', 'default_address' => '18 Nguyen Van Cu, Long Bien, Ha Noi']
+        );
+
+        // 7. Seed Catalog, KB, Orders, Conversations, Messages & Tickets for all shops.
+        $this->seedShopData($shopA, $profileA, $custAccountA, $staffA, [
             'cat_name' => 'Serums',
             'cat_slug' => 'serums',
             'prod_name' => 'Botanical Vitamin C Serum',
@@ -120,10 +212,15 @@ class DemoSaaSSeeder extends Seeder
             'conv_subject' => 'Delivery time inquiry',
             'cust_msg' => 'Shop ơi đơn ORD-LUM-1001 khi nào giao ạ?',
             'ai_msg' => 'Đơn hàng ORD-LUM-1001 của bạn đang ở trạng thái đang giao và dự kiến tới trong 2-3 ngày làm việc.',
+            'additional_products' => [
+                ['name' => 'Rose Hydrating Serum', 'slug' => 'rose-hydrating-serum', 'sku' => 'LUM-ROSE-30', 'variant_name' => '30ml Dropper', 'price' => 390000],
+                ['name' => 'Gentle Daily Cleanser', 'slug' => 'gentle-daily-cleanser', 'sku' => 'LUM-CLEAN-150', 'variant_name' => '150ml Bottle', 'price' => 280000],
+                ['name' => 'Barrier Repair Moisturizer', 'slug' => 'barrier-repair-moisturizer', 'sku' => 'LUM-BARRIER-50', 'variant_name' => '50ml Jar', 'price' => 460000],
+                ['name' => 'Mineral Sunscreen SPF 50', 'slug' => 'mineral-sunscreen-spf-50', 'sku' => 'LUM-SUN-50', 'variant_name' => '50ml Tube', 'price' => 350000],
+            ],
         ]);
 
-        // 7. Seed Catalog, KB, Orders, Conversations, Messages & Tickets for Shop B
-        $this->seedShopData($shopB, $profileB, $custAccountB, $multiStaff, [
+        $this->seedShopData($shopB, $profileB, $custAccountB, $staffB, [
             'cat_name' => 'Leather Bags',
             'cat_slug' => 'leather-bags',
             'prod_name' => 'Everyday Crossbody Bag',
@@ -138,6 +235,58 @@ class DemoSaaSSeeder extends Seeder
             'conv_subject' => 'Leather warranty question',
             'cust_msg' => 'Túi đeo chéo Aura bảo hành bao lâu vậy shop?',
             'ai_msg' => 'Aura Atelier bảo hành đường chỉ và phụ kiện kim loại trong 12 tháng cho tất cả sản phẩm da.',
+            'additional_products' => [
+                ['name' => 'Classic Leather Tote', 'slug' => 'classic-leather-tote', 'sku' => 'AUR-TOTE-TAN', 'variant_name' => 'Warm Tan', 'price' => 1890000],
+                ['name' => 'Compact Card Holder', 'slug' => 'compact-card-holder', 'sku' => 'AUR-CARD-BRN', 'variant_name' => 'Chestnut Brown', 'price' => 490000],
+                ['name' => 'Everyday Leather Wallet', 'slug' => 'everyday-leather-wallet', 'sku' => 'AUR-WALLET-BLK', 'variant_name' => 'Matte Black', 'price' => 790000],
+                ['name' => 'Canvas Weekend Duffle', 'slug' => 'canvas-weekend-duffle', 'sku' => 'AUR-DUFFLE-OLV', 'variant_name' => 'Olive', 'price' => 1590000],
+            ],
+        ]);
+
+        $this->seedShopData($shopC, $profileC, $custAccountC, $staffC, [
+            'cat_name' => 'Body Care',
+            'cat_slug' => 'body-care',
+            'prod_name' => 'Citrus Botanical Body Wash',
+            'prod_slug' => 'citrus-botanical-body-wash',
+            'sku' => 'TER-BODYWASH-300',
+            'var_name' => '300ml Bottle',
+            'price' => 320000,
+            'kb_title' => 'Terra Botanics Ingredients & Shipping Guide',
+            'kb_content' => 'Terra Botanics uses plant-derived ingredients and ships nationwide in 2-4 business days. Store products away from direct sunlight and discontinue use if irritation occurs.',
+            'order_number' => 'ORD-TER-3001',
+            'ticket_number' => 'TKT-TER-3001',
+            'conv_subject' => 'Ingredient and delivery inquiry',
+            'cust_msg' => 'Sản phẩm Terra có giao hàng toàn quốc không shop?',
+            'ai_msg' => 'Terra Botanics giao hàng toàn quốc trong khoảng 2-4 ngày làm việc ạ.',
+            'additional_products' => [
+                ['name' => 'Lavender Body Lotion', 'slug' => 'lavender-body-lotion', 'sku' => 'TER-LOTION-250', 'variant_name' => '250ml Bottle', 'price' => 360000],
+                ['name' => 'Coconut Sugar Body Scrub', 'slug' => 'coconut-sugar-body-scrub', 'sku' => 'TER-SCRUB-200', 'variant_name' => '200g Jar', 'price' => 290000],
+                ['name' => 'Herbal Hand Cream', 'slug' => 'herbal-hand-cream', 'sku' => 'TER-HAND-50', 'variant_name' => '50ml Tube', 'price' => 180000],
+                ['name' => 'Oat Milk Bath Soak', 'slug' => 'oat-milk-bath-soak', 'sku' => 'TER-BATH-400', 'variant_name' => '400g Pouch', 'price' => 250000],
+            ],
+        ]);
+
+        $this->seedShopData($shopD, $profileD, $custAccountD, $staffD, [
+            'cat_name' => 'Home Essentials',
+            'cat_slug' => 'home-essentials',
+            'prod_name' => 'Woven Storage Basket',
+            'prod_slug' => 'woven-storage-basket',
+            'sku' => 'URN-BASKET-NAT',
+            'var_name' => 'Natural Medium',
+            'price' => 450000,
+            'kb_title' => 'Urban Nest Delivery & Product Care',
+            'kb_content' => 'Urban Nest ships home essentials nationwide in 2-5 business days. Clean woven items with a dry cloth and keep wooden products away from prolonged moisture.',
+            'order_number' => 'ORD-URN-4001',
+            'ticket_number' => 'TKT-URN-4001',
+            'conv_subject' => 'Basket size and delivery inquiry',
+            'cust_msg' => 'Giỏ đựng đồ có kích thước lớn hơn không ạ?',
+            'ai_msg' => 'Shop có nhiều kích thước. Bạn có thể xem thêm các lựa chọn trên trang sản phẩm nhé.',
+            'additional_products' => [
+                ['name' => 'Oak Desk Organizer', 'slug' => 'oak-desk-organizer', 'sku' => 'URN-DESK-OAK', 'variant_name' => 'Natural Oak', 'price' => 520000],
+                ['name' => 'Linen Cushion Cover', 'slug' => 'linen-cushion-cover', 'sku' => 'URN-CUSHION-SND', 'variant_name' => 'Sand 45x45cm', 'price' => 240000],
+                ['name' => 'Ceramic Table Lamp', 'slug' => 'ceramic-table-lamp', 'sku' => 'URN-LAMP-CRM', 'variant_name' => 'Cream', 'price' => 890000],
+                ['name' => 'Cotton Throw Blanket', 'slug' => 'cotton-throw-blanket', 'sku' => 'URN-THROW-GRY', 'variant_name' => 'Grey 130x170cm', 'price' => 680000],
+            ],
         ]);
     }
 
@@ -168,6 +317,30 @@ class DemoSaaSSeeder extends Seeder
             ['tenant_id' => $shop->id, 'sku' => $data['sku']],
             ['product_id' => $product->id, 'name' => $data['var_name'], 'price' => $data['price'], 'stock_qty' => 25, 'is_active' => true]
         );
+
+        foreach ($data['additional_products'] as $additionalProduct) {
+            $catalogProduct = Product::withoutGlobalScope('tenant')->firstOrCreate(
+                ['tenant_id' => $shop->id, 'slug' => $additionalProduct['slug']],
+                [
+                    'category_id' => $cat->id,
+                    'name' => $additionalProduct['name'],
+                    'short_description' => $additionalProduct['name'] . ' — Demo catalog item.',
+                    'description' => $additionalProduct['name'] . ' from ' . $shop->name . '.',
+                    'is_active' => true,
+                ]
+            );
+
+            ProductVariant::withoutGlobalScope('tenant')->firstOrCreate(
+                ['tenant_id' => $shop->id, 'sku' => $additionalProduct['sku']],
+                [
+                    'product_id' => $catalogProduct->id,
+                    'name' => $additionalProduct['variant_name'],
+                    'price' => $additionalProduct['price'],
+                    'stock_qty' => 20,
+                    'is_active' => true,
+                ]
+            );
+        }
 
         $kbCat = KnowledgeCategory::withoutGlobalScope('tenant')->firstOrCreate(
             ['tenant_id' => $shop->id, 'slug' => 'policies'],

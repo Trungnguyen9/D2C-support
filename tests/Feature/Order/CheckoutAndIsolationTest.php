@@ -28,7 +28,7 @@ class CheckoutAndIsolationTest extends TestCase
 
         $this->actingAs($customer, 'customer')->post('/t/alpha/cart/add', ['variant_id' => $variant->id, 'quantity' => 2])->assertRedirect('/t/alpha/cart');
         $response = $this->actingAs($customer, 'customer')->post('/t/alpha/checkout', ['shipping_name' => 'Tran Thi B', 'shipping_phone' => '0901234567', 'shipping_address' => '123 Le Loi, Q1, HCM']);
-        $response->assertRedirect();
+        $response->assertRedirect('/t/alpha/cart');
         $this->assertDatabaseHas('product_variants', ['id' => $variant->id, 'stock_qty' => 3]);
 
         $order = Order::withoutGlobalScope('tenant')->first();

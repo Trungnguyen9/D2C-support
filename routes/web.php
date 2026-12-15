@@ -122,7 +122,6 @@ Route::prefix('workspace')
 
         Route::get('/profile', [WorkspaceProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [WorkspaceProfileController::class, 'update'])->name('profile.update');
-        Route::post('/switch-tenant', [WorkspaceProfileController::class, 'switchTenant'])->name('switch-tenant');
     });
 
 Route::prefix('platform')

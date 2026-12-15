@@ -45,7 +45,7 @@ class AuthController extends Controller
             return redirect()->intended(route('platform.dashboard'));
         }
 
-        $hasWorkspace = $user->memberships()->where('is_active', true)->exists();
+        $hasWorkspace = $user->membership()->where('is_active', true)->exists();
         if ($hasWorkspace) {
             return redirect()->intended(route('workspace.dashboard'));
         }

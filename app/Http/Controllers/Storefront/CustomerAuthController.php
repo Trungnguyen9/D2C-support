@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerAccount;
 use App\Models\Tenant;
+use App\Services\Order\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class CustomerAuthController extends Controller
         return view('storefront.auth.login', compact('tenant'));
     }
 
-    public function login(Request $request, Tenant $tenant): RedirectResponse
+    public function login(Request $request, Tenant $tenant, CartService $cart): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -37,6 +38,11 @@ class CustomerAuthController extends Controller
             return back()->withErrors(['email' => 'Invalid email or password for this shop.'])->onlyInput('email');
         }
 
+        $account = $guard->user();
+        if ($account instanceof CustomerAccount) {
+            $cart->mergeGuestCartIntoCustomer($request, $tenant->id, $account);
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('storefront.home', $tenant));
@@ -47,7 +53,7 @@ class CustomerAuthController extends Controller
         return view('storefront.auth.register', compact('tenant'));
     }
 
-    public function register(Request $request, Tenant $tenant): RedirectResponse
+    public function register(Request $request, Tenant $tenant, CartService $cart): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -72,8 +78,10 @@ class CustomerAuthController extends Controller
             'full_name' => $validated['name'],
         ]);
 
+        /** @var \App\Auth\TenantAwareSessionGuard $guard */
         $guard = auth('customer');
         $guard->login($account);
+        $cart->mergeGuestCartIntoCustomer($request, $tenant->id, $account);
         $request->session()->regenerate();
 
         return redirect()->route('storefront.home', $tenant);

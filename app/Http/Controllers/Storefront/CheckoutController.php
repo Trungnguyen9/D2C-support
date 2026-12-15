@@ -47,7 +47,7 @@ class CheckoutController extends Controller
         $cart->clear($request, $tenant->id);
 
         return redirect()
-            ->route('storefront.orders.show', ['tenant' => $tenant, 'order' => $order])
+            ->route('storefront.cart.index', $tenant)
             ->with('success', "Order {$order->order_number} placed successfully (COD).");
     }
 }
