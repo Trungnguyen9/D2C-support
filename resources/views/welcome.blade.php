@@ -12,7 +12,7 @@
                         @endif
                         <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="text-zinc-600 hover:text-zinc-900">Logout</button></form>
                     @else
-                        <a href="{{ route('login') }}" class="text-zinc-700 hover:text-zinc-900">Sign in</a>
+                        <a href="{{ route('login') }}" class="rounded-md border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50">Staff Sign In</a>
                         <a href="{{ route('register.business') }}" class="rounded-md bg-[#0F4C5C] px-4 py-2 text-white font-medium hover:bg-[#0B3B47]">Start Business Workspace</a>
                     @endauth
                 </div>
@@ -25,7 +25,6 @@
                 <p class="mt-4 text-base text-zinc-600">Each D2C brand gets an isolated storefront, catalog, COD order tracking, Knowledge Base RAG, and a 3-pane human handoff inbox.</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ route('register.business') }}" class="rounded-md bg-[#0F4C5C] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0B3B47]">Register Your D2C Brand</a>
-                    <a href="{{ route('register') }}" class="rounded-md border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50">Customer Sign Up</a>
                 </div>
             </div>
         </main>

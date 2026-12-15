@@ -13,7 +13,7 @@ class OrderController extends Controller
 {
     public function index(Request $request, Tenant $tenant, CustomerProfileService $profiles): View
     {
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
         $orders = Order::query()
             ->with('items')
             ->where('customer_profile_id', $profile->id)

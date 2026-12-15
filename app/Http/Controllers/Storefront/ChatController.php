@@ -18,7 +18,7 @@ class ChatController extends Controller
 {
     public function index(Request $request, Tenant $tenant, CustomerProfileService $profiles): View
     {
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
         $conversations = Conversation::query()
             ->where('customer_profile_id', $profile->id)
             ->latest('last_message_at')
@@ -42,7 +42,7 @@ class ChatController extends Controller
             'subject' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
 
         $conversation = Conversation::create([
             'tenant_id' => $tenant->id,
@@ -88,7 +88,7 @@ class ChatController extends Controller
             'tenant_id' => $tenant->id,
             'conversation_id' => $conversation->id,
             'sender_type' => 'customer',
-            'sender_user_id' => $request->user()->id,
+            'sender_customer_account_id' => $request->user()->id,
             'body' => $validated['body'],
             'created_at' => now(),
         ]);

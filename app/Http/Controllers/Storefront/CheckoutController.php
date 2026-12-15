@@ -20,7 +20,7 @@ class CheckoutController extends Controller
             return redirect()->route('storefront.cart.index', $tenant)->with('error', 'Your cart is empty.');
         }
 
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
         $total = collect($items)->sum('subtotal');
 
         return view('storefront.checkout.create', compact('tenant', 'items', 'total', 'profile'));
@@ -41,7 +41,7 @@ class CheckoutController extends Controller
         ]);
 
         $items = $cart->getItems($request, $tenant->id);
-        $profile = $profiles->resolveForUser($tenant, $request->user());
+        $profile = $profiles->resolveForAccount($tenant, $request->user());
 
         $order = $orders->placeCodOrder($tenant, $profile, $items, $validated);
         $cart->clear($request, $tenant->id);

@@ -34,29 +34,35 @@ Tài liệu chi tiết:
 - `docs/testing/TESTING.md`
 - `docs/api/API.md`
 
-## Cài đặt nhanh
+## Cài đặt và database
 
 ```powershell
 composer install
-npm install
 Copy-Item .env.example .env
 php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=DatabaseSeeder
+npm install
 npm run build
 php artisan serve
 ```
 
+Để nạp riêng dữ liệu demo đa tenant: `php artisan db:seed --class=DatabaseSeeder` hoặc `php artisan db:seed --class=Database\Seeders\DemoSaaSSeeder`. Không chạy `migrate:fresh` trên database đã có dữ liệu sản phẩm.
+
 Cấu hình MySQL trong `.env`, sau đó đối với database mới chạy migration. Database hiện có `d2c_support` đã có bảng nghiệp vụ; không chạy `migrate:fresh` hoặc `db:wipe`. Xem `docs/database/seed.sql` để import dữ liệu demo thủ công.
 
-## Tài khoản demo
+## Tài khoản demo (DemoSaaSSeeder)
 
-Sau khi seed:
+| Role | Shop/Tenant | Email | Password | Access URL |
+|---|---|---|---|---|
+| Platform Super Admin | All | `superadmin@d2csupport.test` | `Password123!` | `/login` → `/platform/dashboard` |
+| Shared Support Staff | Lumiere + Aura | `staff@d2csupport.test` | `Password123!` | `/login` → `/workspace/dashboard` |
+| Lumiere Tenant Admin | Lumiere Skincare | `admin@lumiere.test` | `Password123!` | `/login` → `/workspace/dashboard` |
+| Aura Tenant Admin | Aura Atelier | `admin@aura.test` | `Password123!` | `/login` → `/workspace/dashboard` |
+| Customer (Shop A) | Lumiere Skincare | `customer@gmail.com` | `password_lumiere` | `/t/lumiere-skincare/login` |
+| Customer (Shop B) | Aura Atelier | `customer@gmail.com` | `password_aura` | `/t/aura-atelier/login` |
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Platform Super Admin | `superadmin@d2csupport.test` | `Password123!` |
-| Tenant Admin | `admin@lumiere.test` | `Password123!` |
-| Support Staff | `staff@lumiere.test` | `Password123!` |
-| Customer | `customer@example.test` | `Password123!` |
+Cấu trúc Customer Account là Option A: cùng email có thể tồn tại ở hai shop với `tenant_id + email` là duy nhất; mật khẩu và session được cô lập theo shop.
 
 ## Chạy kiểm thử
 
@@ -65,4 +71,4 @@ php artisan test
 npm run build
 ```
 
-Kết quả hiện tại: 18 tests passed, 77 assertions. OpenRouter không được gọi trong test; các response lỗi AI được mô phỏng bằng `Http::fake()`.
+Kết quả hiện tại: 21 tests passed, 110 assertions. OpenRouter không được gọi trong test; các response lỗi AI được mô phỏng bằng `Http::fake()`.

@@ -21,7 +21,6 @@
                 <button type="submit" class="w-full rounded-md bg-[#0F4C5C] px-4 py-2 text-sm font-medium text-white hover:bg-[#0B3B47]">Sign in</button>
             </form>
             <div class="mt-6 pt-4 border-t border-zinc-200 flex justify-between text-xs text-zinc-600">
-                <a href="{{ route('register') }}" class="hover:underline">Customer Sign Up</a>
                 <a href="{{ route('register.business') }}" class="text-[#0F4C5C] font-medium hover:underline">Register D2C Business →</a>
             </div>
         </div>

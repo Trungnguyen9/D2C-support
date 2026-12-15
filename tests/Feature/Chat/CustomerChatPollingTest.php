@@ -4,8 +4,9 @@ namespace Tests\Feature\Chat;
 
 use App\Models\AiConfiguration;
 use App\Models\Conversation;
+use App\Models\CustomerAccount;
+use App\Models\CustomerProfile;
 use App\Models\Tenant;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -19,8 +20,10 @@ class CustomerChatPollingTest extends TestCase
         $tenant = Tenant::create(['name' => 'Alpha', 'slug' => 'alpha', 'contact_email' => 'a@a.com', 'status' => 'active']);
         AiConfiguration::create(['tenant_id' => $tenant->id, 'is_enabled' => true]);
 
-        $customerA = User::factory()->create();
-        $customerB = User::factory()->create();
+        $customerA = CustomerAccount::create(['tenant_id' => $tenant->id, 'name' => 'Customer A', 'email' => 'a@example.com', 'password' => 'Password123!', 'is_active' => true]);
+        $profileA = CustomerProfile::create(['tenant_id' => $tenant->id, 'customer_account_id' => $customerA->id, 'full_name' => 'Customer A']);
+        $customerB = CustomerAccount::create(['tenant_id' => $tenant->id, 'name' => 'Customer B', 'email' => 'b@example.com', 'password' => 'Password123!', 'is_active' => true]);
+        CustomerProfile::create(['tenant_id' => $tenant->id, 'customer_account_id' => $customerB->id, 'full_name' => 'Customer B']);
 
         Http::fake([
             'https://openrouter.ai/api/v1/chat/completions' => Http::response([
@@ -29,16 +32,15 @@ class CustomerChatPollingTest extends TestCase
             ], 200),
         ]);
 
-        $this->actingAs($customerA)->post('/t/alpha/chat', ['subject' => 'Shipping question'])->assertRedirect();
-
-        $conversation = Conversation::withoutGlobalScope('tenant')->first();
+        $this->actingAs($customerA, 'customer')->post('/t/alpha/chat', ['subject' => 'Shipping question'])->assertRedirect();
+        $conversation = Conversation::withoutGlobalScope('tenant')->where('customer_profile_id', $profileA->id)->first();
         $this->assertNotNull($conversation);
 
-        $this->actingAs($customerA)
+        $this->actingAs($customerA, 'customer')
             ->postJson("/t/alpha/chat/{$conversation->id}/messages", ['body' => 'Shop giao hàng mất bao lâu?'])
             ->assertOk();
 
-        $poll = $this->actingAs($customerA)
+        $poll = $this->actingAs($customerA, 'customer')
             ->getJson("/t/alpha/chat/{$conversation->id}/messages")
             ->assertOk()
             ->json();
@@ -46,8 +48,7 @@ class CustomerChatPollingTest extends TestCase
         $this->assertCount(2, $poll['messages']);
         $this->assertSame('ai', $poll['messages'][1]['sender_type']);
 
-        // Customer B cannot read Customer A's conversation
-        $this->actingAs($customerB)
+        $this->actingAs($customerB, 'customer')
             ->getJson("/t/alpha/chat/{$conversation->id}/messages")
             ->assertStatus(403);
     }

@@ -4,20 +4,19 @@ namespace App\Services\Customer;
 
 use App\Models\CustomerProfile;
 use App\Models\Tenant;
-use App\Models\User;
+use App\Models\CustomerAccount;
 
 class CustomerProfileService
 {
-    public function resolveForUser(Tenant $tenant, User $user): CustomerProfile
+    public function resolveForAccount(Tenant $tenant, CustomerAccount $account): CustomerProfile
     {
+        if ((int) $account->tenant_id !== (int) $tenant->id) {
+            abort(403, 'Customer account does not belong to this shop.');
+        }
+
         return CustomerProfile::withoutGlobalScope('tenant')->firstOrCreate(
-            [
-                'tenant_id' => $tenant->id,
-                'user_id' => $user->id,
-            ],
-            [
-                'full_name' => $user->name,
-            ]
+            ['tenant_id' => $tenant->id, 'customer_account_id' => $account->id],
+            ['full_name' => $account->name]
         );
     }
 }
