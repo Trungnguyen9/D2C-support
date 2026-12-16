@@ -59,8 +59,6 @@ Cấu hình MySQL trong `.env`, sau đó đối với database mới chạy migr
 | Role | Shop/Tenant | Email | Password | Access URL |
 |---|---|---|---|---|
 | Platform Super Admin | All | `superadmin@d2csupport.test` | `Password123!` | `/login` → `/platform/dashboard` |
-| Lumiere Support Staff | Lumiere Skincare | `staff@lumiere.test` | `Password123!` | `/login` → `/workspace/dashboard` |
-| Lumiere Support Staff 2 | Lumiere Skincare | `staff2@lumiere.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Aura Support Staff | Aura Atelier | `staff@aura.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Aura Support Staff 2 | Aura Atelier | `staff2@aura.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Terra Botanics Admin | Terra Botanics | `admin@terra.test` | `Password123!` | `/login` → `/workspace/dashboard` |
@@ -69,9 +67,7 @@ Cấu hình MySQL trong `.env`, sau đó đối với database mới chạy migr
 | Urban Nest Admin | Urban Nest | `admin@urbannest.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Urban Nest Staff | Urban Nest | `staff@urbannest.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Urban Nest Staff 2 | Urban Nest | `staff2@urbannest.test` | `Password123!` | `/login` → `/workspace/dashboard` |
-| Lumiere Tenant Admin | Lumiere Skincare | `admin@lumiere.test` | `Password123!` | `/login` → `/workspace/dashboard` |
 | Aura Tenant Admin | Aura Atelier | `admin@aura.test` | `Password123!` | `/login` → `/workspace/dashboard` |
-| Customer (Shop A) | Lumiere Skincare | `customer@gmail.com` | `password_lumiere` | `/t/lumiere-skincare/login` |
 | Customer (Shop B) | Aura Atelier | `customer@gmail.com` | `password_aura` | `/t/aura-atelier/login` |
 | Customer (Shop C) | Terra Botanics | `customer@terra.test` | `Password123!` | `/t/terra-botanics/login` |
 | Customer (Shop D) | Urban Nest | `customer@urbannest.test` | `Password123!` | `/t/urban-nest/login` |
